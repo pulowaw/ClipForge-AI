@@ -21,13 +21,13 @@ import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.OverlaySettings
 import androidx.media3.effect.Presentation
 import androidx.media3.effect.TextOverlay
+import androidx.media3.effect.TextureOverlay
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
-import com.google.common.collect.ImmutableList
 import java.io.File
 
 data class Cue(val startMs: Long, val endMs: Long, val text: String)
@@ -77,7 +77,7 @@ object SubtitleExport {
             val item = MediaItem.Builder().setUri(video).setClippingConfiguration(clip).build()
             val effects = ArrayList<Effect>()
             effects.add(Presentation.createForAspectRatio(9f / 16f, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
-            if (cues.isNotEmpty()) effects.add(OverlayEffect(ImmutableList.of(SubtitleOverlay(cues, startMs))))
+            if (cues.isNotEmpty()) effects.add(OverlayEffect(listOf<TextureOverlay>(SubtitleOverlay(cues, startMs))))
             val edited = EditedMediaItem.Builder(item).setEffects(Effects(emptyList(), effects)).build()
             val transformer = Transformer.Builder(ctx).addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
