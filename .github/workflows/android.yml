@@ -28,8 +28,10 @@ jobs:
       - name: Install Android SDK, NDK and CMake
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Fix Java and Kotlin JVM targets
+        run: cp app-build.gradle.fix ClipForgeAI_Android/app/build.gradle
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: "8.9"
       - name: Build debug APK
