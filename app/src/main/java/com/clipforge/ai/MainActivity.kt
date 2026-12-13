@@ -37,7 +37,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         try { System.loadLibrary("clipforge_whisper"); nativeReady = true } catch (_: UnsatisfiedLinkError) { nativeReady = false }
         val stored = File(filesDir, "models/ggml-base-q5_1.bin")
-        if (stored.exists() && stored.length() > 1_000_000) modelFile = stored
+        if (stored.exists() && stored.length() > 1_000_000) { if (isGgml(stored)) modelFile = stored else stored.delete() }
         webView = WebView(this)
         setContentView(webView)
         webView.settings.javaScriptEnabled = true
@@ -50,13 +50,19 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl("file:///android_asset/index.html")
     }
 
+    private fun isGgml(f: File): Boolean = try {
+        f.inputStream().use { i -> val b = ByteArray(4); i.read(b) == 4 && b[0] == 0x6c.toByte() && b[1] == 0x6d.toByte() && b[2] == 0x67.toByte() && b[3] == 0x67.toByte() }
+    } catch (_: Exception) { false }
+
     private fun copyModel(uri: Uri) {
         worker.execute {
             try {
                 val dir = File(filesDir, "models").apply { mkdirs() }
                 val temp = File(dir, "model.tmp")
                 contentResolver.openInputStream(uri).use { input -> requireNotNull(input) { "Не удалось открыть файл" }.use { src -> temp.outputStream().use { out -> src.copyTo(out) } } }
-                require(temp.length() > 10_000_000) { "Файл слишком маленький — выбери ggml-base-q5_1.bin" }
+                val mb = temp.length() / 1024 / 1024
+                require(temp.length() > 10_000_000) { "Файл слишком маленький ($mb МБ). Нужен ggml-base-q5_1.bin, около 57 МБ" }
+                if (!isGgml(temp)) { temp.delete(); throw IllegalArgumentException("Это не модель Whisper (файл $mb МБ, не формат ggml). Скачай ggml-base-q5_1.bin с huggingface.co/ggerganov/whisper.cpp") }
                 val dest = File(dir, "ggml-base-q5_1.bin")
                 if (!temp.renameTo(dest)) { temp.copyTo(dest, true); temp.delete() }
                 modelFile = dest

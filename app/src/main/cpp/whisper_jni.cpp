@@ -54,7 +54,7 @@ Java_com_clipforge_ai_MainActivity_transcribeWavNative(JNIEnv* env, jobject /*th
     if (!read_wav_mono16(wav, audio)) return env->NewStringUTF("ERROR: expected mono 16 kHz 16-bit PCM WAV");
     whisper_context_params cparams = whisper_context_default_params();
     whisper_context* ctx = whisper_init_from_file_with_params(model.c_str(), cparams);
-    if (!ctx) return env->NewStringUTF("ERROR: could not load Whisper model");
+    if (!ctx) { std::ifstream mf(model, std::ios::binary | std::ios::ate); std::string sz = mf ? std::to_string((long long)mf.tellg() / 1048576) : std::string("файл не открывается"); return env->NewStringUTF(("ERROR: could not load Whisper model (" + sz + " MB). Скорее всего не хватило памяти или модель повреждена. Выбери модель заново.").c_str()); }
     whisper_full_params params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
     params.print_realtime = false;
     params.print_progress = false;
