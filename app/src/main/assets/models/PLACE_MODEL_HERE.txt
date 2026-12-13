@@ -1,0 +1,1 @@
+Copy ggml-base-q5_1.bin into this folder. The app must copy it to internal files before native use.
